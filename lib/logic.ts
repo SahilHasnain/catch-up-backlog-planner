@@ -480,6 +480,7 @@ export function buildItems(exam: ExamType): BacklogItem[] {
 export function buildState(settings: Settings): AppState {
   return {
     version: 1,
+    sampleMode: false,
     settings,
     items: buildItems(settings.examType),
     completions: [],
@@ -489,6 +490,7 @@ export function buildState(settings: Settings): AppState {
 export function emptyState(): AppState {
   return {
     version: 1,
+    sampleMode: false,
     settings: {
       examType: "JEE",
       // The real default is chosen client-side in SetupView. Keeping this

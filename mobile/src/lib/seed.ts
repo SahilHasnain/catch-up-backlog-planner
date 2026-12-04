@@ -122,6 +122,7 @@ export function buildSampleState(settings: Settings): AppState {
 
   return {
     version: 1,
+    sampleMode: true,
     settings: { ...settings, currentChapterIds },
     items,
     completions: completions.sort(

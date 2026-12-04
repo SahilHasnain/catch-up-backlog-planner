@@ -33,6 +33,7 @@ import type {
 export type AppAction =
   | { type: "hydrate"; state: AppState }
   | { type: "setup"; settings: Settings; sample?: boolean }
+  | { type: "exitSample" }
   | { type: "updateSettings"; patch: Partial<Settings> }
   | { type: "updateItem"; id: string; patch: Partial<BacklogItem> }
   | { type: "bulkUpdate"; ids: string[]; patch: Partial<BacklogItem> }
@@ -57,7 +58,16 @@ function applyPatch(item: BacklogItem, patch: Partial<BacklogItem>) {
 function reducer(state: AppState, action: AppAction): AppState {
   switch (action.type) {
     case "hydrate":
-      return action.state;
+      return {
+        ...action.state,
+        // Older saved demos predate the explicit flag. Their seeded decision
+        // IDs let us identify them and still offer the exit action.
+        sampleMode:
+          action.state.sampleMode ??
+          action.state.completions.some((entry) =>
+            /-(done|dropped)$/.test(entry.id),
+          ),
+      };
 
     case "setup": {
       const settings = { ...action.settings, setupComplete: true };
@@ -65,6 +75,13 @@ function reducer(state: AppState, action: AppAction): AppState {
         ? buildSampleState(settings)
         : buildState(settings);
     }
+
+    case "exitSample":
+      return buildState({
+        ...state.settings,
+        setupComplete: true,
+        currentChapterIds: [],
+      });
 
     case "updateSettings":
       return {

@@ -74,6 +74,8 @@ export interface Settings {
 
 export interface AppState {
   version: number;
+  /** True while the user is exploring generated demo content. */
+  sampleMode?: boolean;
   settings: Settings;
   items: BacklogItem[];
   completions: Completion[];

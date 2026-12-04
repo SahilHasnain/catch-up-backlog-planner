@@ -84,9 +84,10 @@ function TabNav({
 }
 
 function CatchUpApp() {
-  const { state, hydrated } = useApp();
+  const { state, hydrated, dispatch } = useApp();
   const [tab, setTab] = useState<TabKey>("today");
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [confirmExitSample, setConfirmExitSample] = useState(false);
 
   if (!hydrated) {
     return (
@@ -156,6 +157,51 @@ function CatchUpApp() {
           <TabNav tab={tab} onChange={setTab} />
         </nav>
       </header>
+
+      {state.sampleMode ? (
+        <aside className="mx-auto mt-4 flex w-full max-w-5xl flex-col gap-3 rounded-2xl border border-indigo-200 bg-indigo-50/90 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm font-semibold text-indigo-950">
+              You’re exploring sample data
+            </p>
+            <p className="mt-0.5 text-xs leading-5 text-indigo-800">
+              {confirmExitSample
+                ? "This replaces the demo with a fresh, empty audit for your exam. Sample progress will be cleared."
+                : "Your demo changes stay on this device. Start your own audit whenever you’re ready."}
+            </p>
+          </div>
+          {confirmExitSample ? (
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmExitSample(false)}
+                className="rounded-lg px-3 py-2 text-xs font-semibold text-indigo-800 hover:bg-indigo-100"
+              >
+                Keep exploring
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  dispatch({ type: "exitSample" });
+                  setTab("audit");
+                  setConfirmExitSample(false);
+                }}
+                className="rounded-lg bg-indigo-700 px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-800"
+              >
+                Start my audit
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConfirmExitSample(true)}
+              className="shrink-0 rounded-lg border border-indigo-200 bg-white px-3 py-2 text-xs font-semibold text-indigo-800 transition hover:bg-indigo-100"
+            >
+              Exit sample
+            </button>
+          )}
+        </aside>
+      ) : null}
 
       <main className="mx-auto w-full max-w-5xl px-4 py-6 pb-16">
         {tab === "today" ? (
