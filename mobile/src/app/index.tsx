@@ -13,6 +13,7 @@ import { ReviewScreen } from "@/components/catchup/ReviewScreen";
 import { SettingsSheet } from "@/components/catchup/SettingsSheet";
 import { SetupScreen } from "@/components/catchup/SetupScreen";
 import { TodayScreen } from "@/components/catchup/TodayScreen";
+import { inDaysISO } from "@/lib/logic";
 import { palette, radius, spacing } from "@/constants/catchup";
 import { useApp } from "@/lib/store";
 import type { TabKey } from "@/lib/types";
@@ -94,7 +95,24 @@ export default function HomeScreen() {
       </SafeAreaView>
 
       {settingsOpen ? (
-        <SettingsSheet onClose={() => setSettingsOpen(false)} />
+        <SettingsSheet
+          onClose={() => setSettingsOpen(false)}
+          onLoadSample={(examType) => {
+            dispatch({
+              type: "setup",
+              settings: {
+                examType,
+                examDate: inDaysISO(120),
+                dailyMinutes: 90,
+                setupComplete: true,
+                currentChapterIds: [],
+              },
+              sample: true,
+            });
+            setTab("today");
+            setSettingsOpen(false);
+          }}
+        />
       ) : null}
     </SafeAreaView>
   );

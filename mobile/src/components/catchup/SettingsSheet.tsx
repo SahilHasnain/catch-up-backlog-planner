@@ -13,7 +13,13 @@ import { AppButton, Chip, Label, Sheet } from "./ui";
 const DAY_PRESETS = [30, 60, 90, 120, 180, 240];
 const MINUTE_PRESETS = [45, 60, 75, 90, 120, 150];
 
-export function SettingsSheet({ onClose }: { onClose: () => void }) {
+export function SettingsSheet({
+  onClose,
+  onLoadSample,
+}: {
+  onClose: () => void;
+  onLoadSample: (examType: ExamType) => void;
+}) {
   const { state, dispatch } = useApp();
   const [examType, setExamType] = useState<ExamType>(state.settings.examType);
   const [examDate, setExamDate] = useState(state.settings.examDate);
@@ -135,6 +141,35 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
         </View>
       </View>
 
+      {__DEV__ ? (
+        <View style={styles.devTools}>
+          <View style={styles.devHeading}>
+            <Label>Developer · store listing samples</Label>
+            <Text style={styles.devBadge}>DEV</Text>
+          </View>
+          <Text style={styles.devDescription}>
+            Load a curated demo plan for screenshots. This replaces the current
+            plan on this device.
+          </Text>
+          <View style={styles.devButtons}>
+            <AppButton
+              label="Load JEE sample"
+              icon="images-outline"
+              variant="secondary"
+              size="sm"
+              onPress={() => onLoadSample("JEE")}
+            />
+            <AppButton
+              label="Load NEET sample"
+              icon="images-outline"
+              variant="secondary"
+              size="sm"
+              onPress={() => onLoadSample("NEET")}
+            />
+          </View>
+        </View>
+      ) : null}
+
       {confirmReset ? (
         <View style={styles.resetBox}>
           <Text style={styles.resetTitle}>Reset everything?</Text>
@@ -179,6 +214,27 @@ const styles = StyleSheet.create({
   minutes: { fontSize: 13, fontWeight: "700", color: palette.indigoDark },
   row: { flexDirection: "row", gap: spacing.sm },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  devTools: {
+    gap: spacing.sm,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: palette.indigoLine,
+    backgroundColor: palette.indigoSoft,
+    padding: spacing.md,
+  },
+  devHeading: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  devBadge: {
+    fontSize: 9,
+    fontWeight: "800",
+    letterSpacing: 0.8,
+    color: palette.indigoDark,
+  },
+  devDescription: { fontSize: 11, lineHeight: 16, color: palette.muted },
+  devButtons: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   warning: {
     flexDirection: "row",
     gap: spacing.sm,
